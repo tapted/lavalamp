@@ -1,7 +1,5 @@
 #include "lavalamp_display.hpp"
 
-#include <esp_lcd_touch_cst816s.h>
-
 #include "espbase/boot/ota_rollback_watchdog.hpp"
 #include "espbase/esp_result.hpp"
 #include "espbase/main_loop_task.hpp"
@@ -77,7 +75,7 @@ void init_lavalamp_display() {
     err.log(TAG, "Failed to init LVGL display.");
     return;
   }
-  if (EspError err = halpp::display::Touch::init_default(esp_lcd_touch_new_i2c_cst816s, nullptr)) {
+  if (EspError err = halpp::display::Touch::init_default()) {
     err.log(TAG, "Failed to initialize touch");
   }
 

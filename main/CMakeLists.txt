@@ -5,6 +5,7 @@ set(HALPP_SOURCES
   "../deps/halpp/src/halpp/display/display.cpp"
   "../deps/halpp/src/halpp/display/touch.cpp"
   "../deps/halpp/src/halpp/display/generic_display.cpp"
+  "../deps/halpp/src/halpp/display/vendors/st77916.cpp"
   "../deps/halpp/src/halpp/exio/exio.cpp"
   "../deps/halpp/src/halpp/i2c/i2c_master.cpp"
   "../deps/halpp/src/halpp/ledc/channel.cpp"
@@ -12,7 +13,6 @@ set(HALPP_SOURCES
 )
 
 set(PROJECT_SOURCES
-  "hal/display/board_display.cpp"
   "lavalamp_display.cpp"
   "lavalamp.cpp"
 )

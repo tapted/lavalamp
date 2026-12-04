@@ -1,14 +1,5 @@
 #include "hal/display/board_display.hpp"
 
-#include <esp_lcd_panel_ops.h>
-#include <esp_log.h>
-#include <esp_timer.h>
-#include <freertos/FreeRTOS.h>
-
-#include "halpp/config.hpp"
-#include "halpp/exio/exio.hpp"
-
-static constexpr const char TAG[] = "BoardDisplay";
 static constexpr const st77916_lcd_init_cmd_t st77916_vendor_init_cmds[] = {
     {0xF0, (uint8_t[]){0x28}, 1, 0},
     {0xF2, (uint8_t[]){0x28}, 1, 0},
@@ -212,35 +203,3 @@ st77916_vendor_config_t st77916_vendor_config = {
         .use_qspi_interface = 1,  // QSPI mode
     },
 };
-
-static uint64_t hardware_ready_time_us = 0;  // Future timestamp when hardware is ready after reset
-
-void start_reset_display_and_touch() {
-  halpp::Exio& exio = halpp::Exio::autoinit_instance();
-  using halpp::config;
-
-  // Pull BOTH reset lines LOW simultaneously, wait, then push high.
-  exio.write_pins(config::Touch::PIN_MASK_RESET | config::Display::PIN_MASK_RESET, 0x00);
-  vTaskDelay(pdMS_TO_TICKS(10));
-  exio.write_pins(config::Touch::PIN_MASK_RESET | config::Display::PIN_MASK_RESET, 0xFF);
-
-  // Mark the future time when the 120ms hardware boot finishes
-  hardware_ready_time_us = esp_timer_get_time() + (120ULL * 1000ULL);
-}
-
-void wait_for_reset_display_and_touch() {
-  if (hardware_ready_time_us == 0) {
-    start_reset_display_and_touch();
-  }
-  uint64_t now = esp_timer_get_time();
-
-  if (now < hardware_ready_time_us) {
-    // Calculate remaining time and convert back to milliseconds
-    uint32_t remaining_ms = (hardware_ready_time_us - now) / 1000;
-    ESP_LOGI(TAG, "Yielding for %lu ms while screen wakes up...", remaining_ms);
-    vTaskDelay(pdMS_TO_TICKS(remaining_ms));
-  } else {
-    ESP_LOGI(TAG, "Screen hardware already ready (ready_time=%llu), proceeding with init...",
-             hardware_ready_time_us);
-  }
-}

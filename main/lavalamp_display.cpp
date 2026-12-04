@@ -5,7 +5,6 @@
 #include "espbase/boot/ota_rollback_watchdog.hpp"
 #include "espbase/esp_result.hpp"
 #include "espbase/main_loop_task.hpp"
-#include "hal/display/board_display.hpp"
 #include "halpp/config.hpp"
 #include "halpp/display/display.hpp"
 #include "halpp/display/touch.hpp"
@@ -19,7 +18,6 @@ static constexpr char TAG[] = "LavalampDisplay";
 static constinit MainLoopTask<int> lava_task;
 static LavaLampAnimator animator(3);  // 3 organic blobs
 static SettingsController* settings_controller = nullptr;
-static constinit halpp::display::Touch touch;
 static int targetFps = 8;
 
 static std::optional<uint32_t> lava_step_function(MainLoopTask<int>&) {
@@ -71,7 +69,6 @@ static SettingsController::Config settings = {
 };
 
 void init_lavalamp_display() {
-  wait_for_reset_display_and_touch();
   if (EspError err = halpp::Display::init_default()) {
     err.log(TAG, "Failed to init ST77916 display; won't start lvgl task");
     return;
@@ -80,7 +77,7 @@ void init_lavalamp_display() {
     err.log(TAG, "Failed to init LVGL display.");
     return;
   }
-  if (EspError err = touch.begin(esp_lcd_touch_new_i2c_cst816s, nullptr)) {
+  if (EspError err = halpp::display::Touch::init_default(esp_lcd_touch_new_i2c_cst816s, nullptr)) {
     err.log(TAG, "Failed to initialize touch");
   }
 

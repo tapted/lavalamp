@@ -1,3 +1,5 @@
+#include <esp_log.h>
+
 #include "espbase/boot/check_crash_loop.hpp"
 #include "espbase/boot/delayed_pm_enable.hpp"
 #include "espbase/boot/ota_rollback_watchdog.hpp"
